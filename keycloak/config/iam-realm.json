@@ -1,0 +1,102 @@
+{
+  "realm": "iam-realm",
+  "enabled": true,
+  "sslRequired": "NONE",
+  "eventsEnabled": true,
+  "adminEventsEnabled": true,
+  "eventsListeners": [
+    "jboss-logging"
+  ],
+  "roles": {
+    "realm": [
+      {
+        "name": "USER_CREATE",
+        "description": "Permission to create internal user profiles"
+      },
+      {
+        "name": "USER_READ",
+        "description": "Permission to view users"
+      },
+      {
+        "name": "USER_LOCK",
+        "description": "Permission to lock/unlock users"
+      },
+      {
+        "name": "ROLE_UPDATE",
+        "description": "Permission to update user roles"
+      },
+      {
+        "name": "ADMIN",
+        "description": "Administrator role",
+        "composite": true,
+        "composites": {
+          "realm": [
+            "USER_READ",
+            "USER_LOCK",
+            "ROLE_UPDATE"
+          ]
+        }
+      },
+      {
+        "name": "USER",
+        "description": "Standard user role"
+      }
+    ]
+  },
+  "clients": [
+    {
+      "clientId": "identity-service-admin",
+      "enabled": true,
+      "publicClient": false,
+      "secret": "identity-service-secret",
+      "serviceAccountsEnabled": true,
+      "standardFlowEnabled": false,
+      "directAccessGrantsEnabled": false
+    },
+    {
+      "clientId": "iam-app",
+      "enabled": true,
+      "publicClient": true,
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": true,
+      "redirectUris": [
+        "http://localhost:8080/*",
+        "http://localhost:3000/*"
+      ],
+      "webOrigins": [
+        "+"
+      ]
+    }
+  ],
+  "identityProviders": [
+    {
+      "alias": "google",
+      "providerId": "google",
+      "enabled": true,
+      "trustEmail": true,
+      "storeToken": false,
+      "firstBrokerLoginFlowAlias": "first broker login",
+      "config": {
+        "clientId": "${GOOGLE_CLIENT_ID}",
+        "clientSecret": "${GOOGLE_CLIENT_SECRET}",
+        "defaultScope": "openid profile email"
+      }
+    }
+  ],
+  "users": [
+    {
+      "username": "service-account-identity-service-admin",
+      "enabled": true,
+      "serviceAccountClientId": "identity-service-admin",
+      "realmRoles": [
+        "USER_CREATE"
+      ],
+      "clientRoles": {
+        "realm-management": [
+          "manage-users",
+          "view-realm"
+        ]
+      }
+    }
+  ]
+}

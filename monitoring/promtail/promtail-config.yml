@@ -1,0 +1,41 @@
+server:
+  http_listen_port: 9080
+  grpc_listen_port: 0
+
+positions:
+  filename: /tmp/positions.yaml
+
+clients:
+  - url: http://loki:3100/loki/api/v1/push
+
+scrape_configs:
+  - job_name: docker
+    docker_sd_configs:
+      - host: unix:///var/run/docker.sock
+        refresh_interval: 5s
+        filters:
+          - name: name
+            values: ["iam-keycloak"]
+    relabel_configs:
+      - source_labels: ["__meta_docker_container_name"]
+        regex: "/(.*)"
+        target_label: "container"
+      - target_label: "service"
+        replacement: "keycloak"
+
+  - job_name: iam-services
+    static_configs:
+      - targets:
+          - localhost
+        labels:
+          job: iam-services
+          __path__: /var/log/iam/*/*.log
+    pipeline_stages:
+      - match:
+          selector: '{job="iam-services"}'
+          stages:
+            - regex:
+                source: filename
+                expression: ".*/(?P<service>[^/]+)\\.log$"
+            - labels:
+                service:
