@@ -32,7 +32,7 @@ jobs:
 
       # Chỉ chạy SonarQube nếu bạn đã cấu hình SONAR_TOKEN trong GitHub Secrets
       - name: Quét chất lượng code bằng SonarQube
-        if: ${{ secrets.SONAR_TOKEN != '' }}
+        if: ${{ env.SONAR_TOKEN != '' }}
         uses: SonarSource/sonarqube-scan-action@v4
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
